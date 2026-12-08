@@ -399,7 +399,7 @@ nav.steps a{color:var(--fg);text-decoration:none;border:1px solid var(--line);ba
 
   <!-- STEP 3 -->
   <section class="card" id="step3" aria-labelledby="h3">
-    <div class="stephead"><span class="stepnum">STEP 3</span><div><h2 id="h3">SVG分割</h2><p>部品ごとに、格子状に分けて1枚あたり指定サイズ以下のSVGに変換します。タイルごとに色を選び直すので、全体では多くの色数を使えます。</p></div></div>
+    <div class="stephead"><span class="stepnum">STEP 3</span><div><h2 id="h3">SVG分割</h2><p>部品ごとに、1枚あたり指定サイズ以下のSVGに変換します。変換の方式は下の「分割方式」で選べます（格子状に分けるグリッド／色ごとに重ねる色レイヤー）。</p></div></div>
     <div class="presetbox" id="s3presetBox">
       <span class="lbl">プリセット（選ぶだけで、下の全設定がまとめて切り替わります）</span>
       <div class="presetgrid" role="group" aria-label="ステップ3のプリセット">
@@ -411,14 +411,22 @@ nav.steps a{color:var(--fg);text-decoration:none;border:1px solid var(--line);ba
     </div>
     <div class="fields">
       <div class="field" style="grid-column:1/-1"><span class="lbl">分割方式</span>
-        <div class="seg" role="radiogroup" aria-label="分割方式">
+        <div class="seg wrap" role="radiogroup" aria-label="分割方式">
           <label><input type="radio" name="s3mode" value="grid" checked><span>グリッド（均等）</span></label>
           <label><input type="radio" name="s3mode" value="min"><span>最小枚数（全部残す）</span></label>
+          <label><input type="radio" name="s3mode" value="layer"><span>色レイヤー（色ごとに重ねる）</span></label>
         </div>
-        <p class="sub">「グリッド（均等）」は従来通り、指定した分割数で均等に割ります。「最小枚数（全部残す）」は、細かい粉や飛び散りまで画質を落とさずに残したい人向けです。</p>
+        <p class="sub">「グリッド（均等）」は従来通り、指定した分割数で均等に割ります。「最小枚数（全部残す）」は、細かい粉や飛び散りまで画質を落とさずに残したい人向けです。「色レイヤー」は、画像全体を指定した色数に減色し、色ごとに1枚のSVGを作る方式で、色数の少ないイラストやロゴで枚数を大きく減らせます。</p>
+        <div class="readout" id="s3layerNote" hidden>色レイヤー方式では、色ごとに1枚のSVGレイヤーを作ります。全レイヤーのviewBoxは画像全体で共通なので、GT7でファイル名の番号の小さい順に下から同じ位置へ重ねて貼ると、絵が再現できます。
+境界に隙間が出ないよう、下に来る色の領域は「下の色の膨らませ」の幅だけ広げて作り、上の色で覆います（色を重ねる方式）。
+1色のレイヤーが1枚の上限サイズを超える場合は、その色だけをグリッド状に分割します（番号は「3-1」のようになります）。1枚15KBの上限はどの方式でも守ります。
+写真のように色数の多い絵では、指定した色数まで減色するため階調が粗くなります。写真はグリッド方式の方が向いています。
+メモリ不足でページが再読み込みされるのを防ぐため、色レイヤー方式では作業解像度は長辺1024pxまでに制限します（設定がそれより大きい場合も1024pxで処理します）。分割数・色数の上限（1タイル）・総レイヤー予算・目標枚数の自動調整は使いません。</div>
         <div class="readout warn" id="s3minNote" hidden>最小枚数モードでは、画質を落とす次の処理は設定値によらず無効になります: 輪郭の簡略化／小さな点の除去／ノイズ除去／色数の上限（色数の削減なし: 色はタイル内の全色をそのまま保持し、統合して減らすことはしません。色数が多くて1枚に収まらないタイルは、色を減らさずにタイルをさらに分割して収めます）。また、分割数（横×縦）と目標枚数の自動調整は使いません。
 変換は全体を1枚のタイルとして始め、1枚の上限サイズを超えたタイルだけを最大5段階まで4分割（2×2）していきます。タイルが500枚に達したら、そこで分割を止めて理由を表示します。
 メモリ不足でページが再読み込みされるのを防ぐため、最小枚数モードでは作業解像度は長辺1024pxまでに制限します（設定がそれより大きい場合も1024pxで処理します）。また、面積の大きいタイルはトレース前に先行して4分割し、タイルは1つずつ処理して中間データを解放しながら進めます。それでも処理が重すぎる場合は、落ちる前に止めて理由を表示します。</div></div>
+      <div class="field" id="s3layerColorsField" hidden><label for="s3layerColors">色数 <span class="val" id="s3layerColorsV">24</span></label><input type="range" id="s3layerColors" min="8" max="64" step="1" value="24"><p class="sub">画像全体をこの色数に減色し、色ごとに1枚のSVGを作ります（実際に使われる色が少ない絵では、レイヤーは色数より少なくなります）。少ないほど枚数は減りますが、階調は粗くなります。</p></div>
+      <div class="field" id="s3layerExpandField" hidden><label for="s3layerExpand">下の色の膨らませ <span class="val" id="s3layerExpandV">1</span> px</label><input type="range" id="s3layerExpand" min="0" max="3" step="1" value="1"><p class="sub">境界の隙間対策です。各色の領域をこの幅だけ広げて作り、上の色で覆います。隙間が気になる場合は増やしてください。0で膨らませなしになります。</p></div>
       <div class="field"><span class="lbl">分割数(横 × 縦)</span>
         <div class="pair"><input type="number" id="s3cols" min="1" max="12" value="4" inputmode="numeric" aria-label="横の分割数"><span>×</span><input type="number" id="s3rows" min="1" max="12" value="4" inputmode="numeric" aria-label="縦の分割数"></div>
         <p class="sub">タイルが増えるほど総レイヤー数が増えます。</p></div>
@@ -1903,19 +1911,22 @@ var s3running=false, s3cancelled=false;
 var allResults=null; /* [{name, W,H, opts, tiles, guide}] */
 
 function s3isMin(){ return radio('s3mode')==='min'; }
-/* グリッド方式の「色を減らさない（全色保持）」トグル。最小枚数モードでは常時全色保持なので対象外 */
-function s3keepAllOn(){ return !s3isMin()&&!!($('s3keepAll')&&$('s3keepAll').checked); }
-/* グリッド方式の「サイズ超過時は減色しない（分割で対応）」トグル。最小枚数モードでは対象外 */
-function s3noReduceOn(){ return !s3isMin()&&!!($('s3noReduce')&&$('s3noReduce').checked); }
+function s3isLayer(){ return radio('s3mode')==='layer'; }
+/* グリッド方式の「色を減らさない（全色保持）」トグル。最小枚数モードでは常時全色保持なので対象外。色レイヤー方式でも対象外 */
+function s3keepAllOn(){ return radio('s3mode')==='grid'&&!!($('s3keepAll')&&$('s3keepAll').checked); }
+/* グリッド方式の「サイズ超過時は減色しない（分割で対応）」トグル。最小枚数モード・色レイヤー方式では対象外 */
+function s3noReduceOn(){ return radio('s3mode')==='grid'&&!!($('s3noReduce')&&$('s3noReduce').checked); }
 function s3readOptsFor(srcCanvas){
   var modeMin=s3isMin();
+  var modeLayer=s3isLayer();
   var keepAll=!modeMin&&s3keepAllOn();
   var cols=clamp(Math.round(num('s3cols',4)),1,12),rows=clamp(Math.round(num('s3rows',4)),1,12);
   var limit=Math.round(clamp(num('s3limitKB',15),2,200)*1000);
   var budget=clamp(Math.round(num('s3budget',1000)),20,5000);
   var tiles=cols*rows;
   var hasAlpha=detectAlpha(srcCanvas,128);
-  var anchorOn=$('s3anchors').checked&&radio('s3vb')!=='local',nAnch=anchorOn?(hasAlpha?4:2):0;
+  /* 色レイヤー方式では viewBox は常に全体共通(位置を保持)にするため、「タイルごと」の選択は無視する */
+  var anchorOn=$('s3anchors').checked&&(modeLayer||radio('s3vb')!=='local'),nAnch=anchorOn?(hasAlpha?4:2):0;
   var cap=Math.floor(budget/tiles)-nAnch;
   var noReduceOn=!modeMin&&!!($('s3noReduce')&&$('s3noReduce').checked);
   /* 「サイズ超過時は減色しない」ONのときは、総レイヤー予算による色数の制限(cap)を
@@ -1926,24 +1937,30 @@ function s3readOptsFor(srcCanvas){
   var resplitOn=modeMin?false:(noReduceOn?true:!($('s3resplit')&&!$('s3resplit').checked));
   /* 最小枚数モード: 分割数は使わず全体1枚から始める。画質を落とす処理
      (簡略化・点除去・ノイズ除去・色数の上限・縁の削り)は設定値によらず無効化する */
-  return { mode:modeMin?'min':'grid', keepAll:keepAll, noReduce:noReduceOn,
+  /* 色レイヤー方式: 色数と膨らませ幅は専用設定から読む。グリッド分割数は使わず、
+     予算による色数制限(cap)も行わない。viewBoxは常に全体共通にし、メモリ保護のため
+     作業解像度は最小枚数モードと同じ上限(長辺1024px)を適用する */
+  var layerColors=clamp(Math.round(num('s3layerColors',24)),8,64);
+  var layerExpand=clamp(Math.round(num('s3layerExpand',1)),0,3);
+  return { mode:modeMin?'min':(modeLayer?'layer':'grid'), keepAll:keepAll, noReduce:noReduceOn,
+    layerColors:layerColors, layerExpand:layerExpand,
     /* 全色保持(グリッド)では、タイル生成は最小枚数モードと同じ buildTileMin を使う。
        その際の「作らずに over を返す」早期終了の深さ上限は、グリッド側の再分割の
        最大段階(RESPLIT_MAX_DEPTH)に合わせる。再分割がOFFのときは割る先がないので
        深さ上限を0にして、必ず実際にタイルを作る(空のタイルを残さない)。
        最小枚数モードは従来通り MIN_MAX_DEPTH */
     splitDepthLimit:keepAll?(resplitOn?RESPLIT_MAX_DEPTH:0):MIN_MAX_DEPTH,
-    cols:modeMin?1:cols,rows:modeMin?1:rows,tiles:modeMin?1:tiles,limit:limit,budget:budget,cap:cap,kMax:kMax,hasAlpha:hasAlpha,
-    /* 最小枚数モードと全色保持(グリッド)ではメモリ保護のため作業解像度に上限を設ける(設定が大きい場合も上限を優先) */
-    longSide:(modeMin||keepAll)?Math.min(Math.round(num('s3longSide',1024)),MIN_LONGSIDE_CAP):Math.round(num('s3longSide',1024)),overlap:Math.round(num('s3overlap',1)),
+    cols:(modeMin||modeLayer)?1:cols,rows:(modeMin||modeLayer)?1:rows,tiles:(modeMin||modeLayer)?1:tiles,limit:limit,budget:budget,cap:modeLayer?9999:cap,kMax:modeLayer?layerColors:kMax,hasAlpha:hasAlpha,
+    /* 最小枚数モードと全色保持(グリッド)ではメモリ保護のため作業解像度に上限を設ける(設定が大きい場合も上限を優先)。色レイヤー方式も全体を1枚として扱うため同じ上限を適用する */
+    longSide:(modeMin||keepAll||modeLayer)?Math.min(Math.round(num('s3longSide',1024)),MIN_LONGSIDE_CAP):Math.round(num('s3longSide',1024)),overlap:Math.round(num('s3overlap',1)),
     blur:modeMin?0:([0,1,1,2][smooth]||0),modePasses:modeMin?0:([0,0,1,2][smooth]||0),
     eps:modeMin?0:num('s3eps',0.9),minArea:modeMin?0:num('s3minArea',4),cutEdge:modeMin?0:Math.round(num('s3cutEdge',1)),
     sharp:Math.round(num('s3sharp',0)),contrast:num('s3contrast',0)/100,sat:num('s3sat',0)/100,bright:num('s3bright',0)*2.55,
-    makeGuide:$('s3makeGuide').checked, global:radio('s3vb')!=='local',abs:radio('s3pf')==='abs',anchorOn:anchorOn,nAnch:nAnch,
-    resplit:resplitOn };
+    makeGuide:$('s3makeGuide').checked, global:modeLayer?true:(radio('s3vb')!=='local'),abs:radio('s3pf')==='abs',anchorOn:anchorOn,nAnch:nAnch,
+    resplit:modeLayer?false:resplitOn };
 }
 function s3updateReadout(){
-  ['s3maxColors','s3longSide','s3overlap','s3smooth','s3eps','s3minArea','s3cutEdge','s3sharp','s3contrast','s3sat','s3bright'].forEach(function(id){var e=$(id+'V');if(e)e.textContent=$(id).value});
+  ['s3maxColors','s3longSide','s3overlap','s3smooth','s3eps','s3minArea','s3cutEdge','s3sharp','s3contrast','s3sat','s3bright','s3layerColors','s3layerExpand'].forEach(function(id){var e=$(id+'V');if(e)e.textContent=$(id).value});
   var cols=clamp(Math.round(num('s3cols',4)),1,12),rows=clamp(Math.round(num('s3rows',4)),1,12);
   var limit=Math.round(clamp(num('s3limitKB',15),2,200)*1000),budget=clamp(Math.round(num('s3budget',1000)),20,5000);
   var tiles=cols*rows, cap=Math.floor(budget/tiles);
@@ -1958,6 +1975,8 @@ function s3updateReadout(){
   var r=$('s3readout'); r.classList.remove('warn');
   if(s3isMin()){
     line='最小枚数モード: 全体を1枚から変換し、上限 '+(limit/1000).toFixed(1)+'KB を超えたタイルだけを最大5段階まで4分割します（タイル上限 500枚）。色数の上限はなく、タイル内の色は全て保持します（色を統合して減らすことはしません）。画質を落とす処理（簡略化・点除去・ノイズ除去）は無効です。メモリ保護のため、作業解像度は長辺1024pxまでに制限され（設定が大きい場合も1024pxで処理）、面積の大きいタイルはトレース前に先行分割します。';
+  }else if(s3isLayer()){
+    line='色レイヤー方式: 全体を '+clamp(Math.round(num('s3layerColors',24)),8,64)+' 色に減色し、色ごとに1枚のSVGを作ります（全レイヤー共通のviewBox／番号の小さい順に下から重ねると再現できます）。上限 '+(limit/1000).toFixed(1)+'KB／枚。下の色は '+clamp(Math.round(num('s3layerExpand',1)),0,3)+'px 膨らませてから上の色で覆うため、境界に隙間が出にくくなります。1色が上限を超える場合は、その色だけをグリッド分割します。作業解像度はメモリ保護のため長辺1024pxまでに制限されます。';
   }else if(keepAll){
     line=cols+'×'+rows+' = '+tiles+'タイル / 上限 '+(limit/1000).toFixed(1)+'KB / 色を減らさない（全色保持）ON: 色数の上限は無効で、タイル内の色は全て保持します（統合して減らすことはしません）。上限を超えたタイルは「超えたタイルだけ再分割」で割って収めます。メモリ対策のため、作業解像度は長辺1024pxまでに制限され、面積の大きいタイルは先に分割します。重すぎる場合は落ちる前に止めて案内します。';
   }else if(noReduce){
@@ -1966,21 +1985,33 @@ function s3updateReadout(){
   else if(cap<num('s3maxColors',64)){ r.classList.add('warn'); line+='\nレイヤー予算のため、色数は1タイル '+cap+'色までに制限される場合があります。'; }
   r.textContent=line;
 }
-/* 分割方式の切り替え: 最小枚数モードでは使わない設定を無効化し、その旨を注記で示す */
+/* 分割方式の切り替え: モードごとに使わない設定を無効化し、その旨を注記で示す。
+   色レイヤー方式では専用設定(色数・膨らませ)だけを表示し、グリッド系の設定
+   (分割数・色数の上限・総レイヤー予算・目標枚数と自動調整・再分割・全色保持・
+   減色しない・viewBoxの切り替え)は無効化する(viewBoxは常に全体共通になるため) */
 function s3modeUi(){
   var min=s3isMin();
+  var layer=s3isLayer();
   var note=$('s3minNote'); if(note)note.hidden=!min;
-  ['s3cols','s3rows','s3targetTiles','s3smooth','s3eps','s3minArea','s3cutEdge'].forEach(function(id){ var el=$(id); if(el)el.disabled=min; });
-  ['s3autoAdjust','s3resplit'].forEach(function(id){ var el=$(id); if(el)el.disabled=min; });
+  var lnote=$('s3layerNote'); if(lnote)lnote.hidden=!layer;
+  var lcf=$('s3layerColorsField'); if(lcf)lcf.hidden=!layer;
+  var lef=$('s3layerExpandField'); if(lef)lef.hidden=!layer;
+  ['s3cols','s3rows','s3targetTiles'].forEach(function(id){ var el=$(id); if(el)el.disabled=min||layer; });
+  ['s3smooth','s3eps','s3minArea','s3cutEdge'].forEach(function(id){ var el=$(id); if(el)el.disabled=min; });
+  ['s3autoAdjust','s3resplit'].forEach(function(id){ var el=$(id); if(el)el.disabled=min||layer; });
+  /* 色レイヤー方式では総レイヤー予算による色数制限を行わないため予算欄も無効化する */
+  var bd=$('s3budget'); if(bd)bd.disabled=layer;
+  /* viewBoxは色レイヤー方式では常に「全体と同じ(位置を保持)」になるため切り替えを無効化する */
+  document.querySelectorAll('input[name="s3vb"]').forEach(function(r){ r.disabled=layer; });
   /* 全色保持トグルはグリッド方式専用(最小枚数モードでは常時全色保持のため無効化)。
      ONのときは「色数の上限」スライダーを無効化し、無効である旨の注記を表示する */
-  var ka=$('s3keepAll'); if(ka)ka.disabled=min;
-  var nr=$('s3noReduce'); if(nr)nr.disabled=min;
+  var ka=$('s3keepAll'); if(ka)ka.disabled=min||layer;
+  var nr=$('s3noReduce'); if(nr)nr.disabled=min||layer;
   /* 「減色しない」ONのときは再分割が必須になるため、再分割がOFFでも実行される旨を
      再分割の設定欄に表示して連動が分かるようにする */
   var rf=$('s3resplitForced'); if(rf)rf.hidden=!(!min&&s3noReduceOn()&&$('s3resplit')&&!$('s3resplit').checked);
   var keepAll=s3keepAllOn();
-  var mc=$('s3maxColors'); if(mc)mc.disabled=min||keepAll;
+  var mc=$('s3maxColors'); if(mc)mc.disabled=min||layer||keepAll;
   var mcField=mc?mc.closest('.field'):null; if(mcField)mcField.classList.toggle('dimmed',keepAll);
   var off=$('s3maxColorsOff'); if(off)off.hidden=!keepAll;
   s3updateReadout();
@@ -2109,7 +2140,7 @@ function s3showAutoResult(text,isWarn){
   el.hidden=false; el.classList.toggle('warn',!!isWarn); el.textContent=text;
 }
 function s3hideAutoResult(){ var el=$('s3autoResult'); if(el){ el.hidden=true; el.textContent=''; el.classList.remove('warn'); } }
-['s3cols','s3rows','s3limitKB','s3budget','s3maxColors','s3longSide','s3overlap','s3smooth','s3eps','s3minArea','s3cutEdge','s3sharp','s3contrast','s3sat','s3bright'].forEach(function(id){$(id).addEventListener('input',s3updateReadout)});
+['s3cols','s3rows','s3limitKB','s3budget','s3maxColors','s3longSide','s3overlap','s3smooth','s3eps','s3minArea','s3cutEdge','s3sharp','s3contrast','s3sat','s3bright','s3layerColors','s3layerExpand'].forEach(function(id){$(id).addEventListener('input',s3updateReadout)});
 document.querySelectorAll('input[name="s3vb"],input[name="s3pf"]').forEach(function(r){r.addEventListener('change',s3updateReadout)});
 $('s3anchors').addEventListener('change',s3updateReadout);
 $('s3resetSettings').addEventListener('click',function(){ if(s3running)return;
@@ -2482,6 +2513,98 @@ async function convertOneMin(input,img,o){
   done.sort(tileNameCmp);
   return {tiles:done,capped:capped,maxDepth:maxDepth,tooBig:tooBig};
 }
+/* ---------- 色レイヤー方式 ----------
+   画像全体を指定色数に減色し、色ごとに1枚のSVGレイヤーを作る。
+   全レイヤーのviewBoxは画像全体で共通で、パスは全体座標で出力するため、
+   番号順に同じ位置へ重ねて貼れば絵が再現できる。
+   境界の隙間対策として、各色の領域は指定幅だけ膨らませてから作る
+   (下の色が上の色の下に回り込む「色を重ねる」方式)。 */
+/* 二値マスクの膨張。clampMask(不透明マスク)がある場合はその内側だけに
+   広げ、透明部分へ色がはみ出さないようにする */
+function dilateBin3(bin,w,h,passes,clampMask){
+  var cur=bin;
+  for(var p=0;p<passes;p++){
+    var nxt=new Uint8Array(cur.length),x,y,i;
+    for(y=0;y<h;y++){ for(x=0;x<w;x++){ i=y*w+x;
+      if(clampMask&&!clampMask[i])continue;
+      nxt[i]=(cur[i]||(x>0&&cur[i-1])||(x<w-1&&cur[i+1])||(y>0&&cur[i-w])||(y<h-1&&cur[i+w]))?1:0; } }
+    cur=nxt;
+  }
+  return cur;
+}
+/* 1色分の二値領域(region: 画像全体サイズの 0/1 配列)からSVGを作る。
+   1枚の上限サイズを超える場合は、その色だけを4分割(2×2)して作り直す
+   (最大 RESPLIT_MAX_DEPTH 段階。グリッド方式の再分割と同じ深さ)。
+   子ピースは担当範囲を「タイルの重なり」分だけ広げて作るため、
+   同じ色のピース同士も隙間なくつながる。最大段階まで割っても収まらない
+   ピースには stuck を付けて結果画面で明示する */
+async function buildLayerPieces3(img,region,hex,o,name,depth,rect,ctx){
+  var W=img.W,H=img.H;
+  var ex0=Math.max(0,rect.x0-o.overlap),ey0=Math.max(0,rect.y0-o.overlap),ex1=Math.min(W,rect.x1+o.overlap),ey1=Math.min(H,rect.y1+o.overlap);
+  var w=ex1-ex0,h=ey1-ey0,bin=new Uint8Array(w*h),cnt=0,x,y;
+  for(y=0;y<h;y++){ var rowS=(ey0+y)*W+ex0,rowD=y*w;
+    for(x=0;x<w;x++){ var v=region[rowS+x]; bin[rowD+x]=v; cnt+=v; } }
+  if(!cnt)return [];
+  var tracer=makeTracer3(w,h);
+  var r=buildInner3([{hex:hex,loops:tracer(bin,1)}],o.eps,o.minArea,ex0,ey0,w,h,o.abs);
+  bin=null;
+  if(!r.count)return [];
+  var bytes=ctx.head.length+r.inner.length+ctx.tail.length;
+  var t={r:0,c:0,n:name,depth:depth,x0:rect.x0,y0:rect.y0,x1:rect.x1,y1:rect.y1,ex0:ex0,ey0:ey0,ex1:ex1,ey1:ey1,
+    svg:ctx.head+r.inner+ctx.tail,innerGlobal:r.inner+ctx.anc,bytes:bytes,count:r.count+ctx.ancN,k:1,over:bytes>o.limit,reduced:false,empty:false};
+  if(!t.over||depth>=RESPLIT_MAX_DEPTH||(rect.x1-rect.x0)<2||(rect.y1-rect.y0)<2){
+    if(t.over)t.stuck=true;
+    return [t];
+  }
+  var mx=rect.x0+Math.round((rect.x1-rect.x0)/2),my=rect.y0+Math.round((rect.y1-rect.y0)/2);
+  var quads=[[rect.x0,rect.y0,mx,my],[mx,rect.y0,rect.x1,my],[rect.x0,my,mx,rect.y1],[mx,my,rect.x1,rect.y1]],out=[];
+  for(var i=0;i<4;i++){ if(s3cancelled)return [t];
+    var q=quads[i];
+    var sub=await buildLayerPieces3(img,region,hex,o,name+'-'+(i+1),depth+1,{x0:q[0],y0:q[1],x1:q[2],y1:q[3]},ctx);
+    for(var j=0;j<sub.length;j++)out.push(sub[j]);
+    await tick(); }
+  return out.length?out:[t];
+}
+/* 色レイヤー方式の部品変換。全体を1回だけ量子化(quantize3: メディアンカット+
+   k-means、グリッド方式と共通)して色パレットを作り、パレット順
+   (輝度の昇順 = 下に来る色から) にレイヤーを作っていく */
+async function convertOneLayer(input,img,o){
+  var W=img.W,H=img.H;
+  var tile=extractTile3(img,0,0,W,H);
+  var tiles=[],usedColors=0;
+  if(!(tile.mask&&tile.nOpaque===0)){
+    var q=quantize3(tile,o.layerColors);
+    var rank=q.rank;
+    if(o.modePasses>0){ rank=modeFilter3(q.rank.slice(),W,H,o.modePasses);
+      if(tile.mask){ for(var fi=0;fi<rank.length;fi++){ if(!tile.mask[fi])rank[fi]=0; else if(rank[fi]===0)rank[fi]=q.rank[fi]; } } }
+    var pal=q.pal,shift=q.shift,k=pal.length/3;
+    var anc='',ancN=0;
+    if(img.anchors){ img.anchors.forEach(function(a){ anc+=rectPathStr3(a.x,a.y,a.s,a.hex,o.abs); ancN++; }); }
+    var ctx={head:svgHeader(W,H),tail:anc+'</svg>',anc:anc,ancN:ancN};
+    for(var li=0;li<k;li++){
+      if(s3cancelled)break;
+      var thr=li+shift,region=new Uint8Array(W*H),cntR=0,i2;
+      for(i2=0;i2<rank.length;i2++){ if(rank[i2]===thr){ region[i2]=1; cntR++; } }
+      if(!cntR)continue;
+      usedColors++;
+      if(o.layerExpand>0)region=dilateBin3(region,W,H,o.layerExpand,img.mask);
+      var hex=toHex(pal[li*3],pal[li*3+1],pal[li*3+2]);
+      var pieces=await buildLayerPieces3(img,region,hex,o,String(usedColors),0,{x0:0,y0:0,x1:W,y1:H},ctx);
+      for(var pj=0;pj<pieces.length;pj++){ pieces[pj].c=usedColors-1; tiles.push(pieces[pj]); }
+      region=null;
+      s3setStatus('部品「'+input.name+'」を色レイヤー方式で変換中… '+(li+1)+' / '+k+' 色');
+      s3setProgress(clamp(Math.round((li+1)/k*100),2,98));
+      await tick();
+    }
+    q.rank=null; q.pal=null; tile.px=null; tile.mask=null;
+  }
+  var guide=null;
+  if(!s3cancelled&&o.makeGuide){ var gres=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:W,ey1:H},Object.assign({},o,{kMax:16,eps:o.eps*1.5,minArea:o.minArea*2})); if(!gres.empty)guide=gres; }
+  /* 結果表示側(グリッド線やタイル総数)は opts の cols/rows/tiles を参照するため、
+     実際のレイヤー総数に合わせておく */
+  o.tiles=tiles.length; o.cols=1; o.rows=1;
+  return {name:input.name,canvas:input.canvas,W:W,H:H,opts:o,tiles:tiles,guide:guide,totalTiles:tiles.length,layerMode:true,layerColors:usedColors};
+}
 /* ZIP */
 var CRC_T=(function(){var t=new Uint32Array(256),n,c,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=c&1?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
 function crc32(u8){var c=0xFFFFFFFF,i;for(i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0}
@@ -2586,6 +2709,9 @@ async function convertOne(input){
     if(!s3cancelled&&o.makeGuide&&!minRes.tooBig){ var gresM=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:img.W,ey1:img.H},Object.assign({},o,{kMax:16,eps:1.35,minArea:8,modePasses:0})); if(!gresM.empty)guideM=gresM; }
     return {name:input.name,canvas:input.canvas,W:img.W,H:img.H,opts:o,tiles:minRes.tiles,guide:guideM,totalTiles:minRes.tiles.length,minMode:true,minCapped:minRes.capped,minMaxDepth:minRes.maxDepth,minTooBig:minRes.tooBig};
   }
+  if(o.mode==='layer'){
+    return await convertOneLayer(input,img,o);
+  }
   var xs=[],ys=[],i;
   for(i=0;i<=o.cols;i++)xs.push(Math.round(i*img.W/o.cols));
   for(i=0;i<=o.rows;i++)ys.push(Math.round(i*img.H/o.rows));
@@ -2640,7 +2766,7 @@ $('s3run').addEventListener('click',async function(){
   if(!inputs.length){ s3setStatus('ステップ2で部品を作るか、「全体を使う」にチェックしてください。'); document.getElementById('step2').scrollIntoView({behavior:'smooth'}); return; }
   var probe=s3readOptsFor(inputs[0].canvas);
   if(probe.mode!=='min'&&!probe.keepAll&&!probe.noReduce&&probe.cap<2){ s3setStatus('レイヤー予算に対してタイルが多すぎます。分割数を減らすか予算を増やしてください。'); return; }
-  var autoOn=$('s3autoAdjust')&&$('s3autoAdjust').checked&&probe.mode!=='min'; /* 最小枚数モードでは目標枚数の自動調整と併用しない */
+  var autoOn=$('s3autoAdjust')&&$('s3autoAdjust').checked&&probe.mode!=='min'&&probe.mode!=='layer'; /* 最小枚数モード・色レイヤー方式では目標枚数の自動調整と併用しない(色レイヤー方式の枚数は色数で決まる) */
   var target=clamp(Math.round(num('s3targetTiles',100)),1,2000);
   if($('s3targetTiles'))$('s3targetTiles').value=String(target);
   var origParams=s3getAdjustable();
@@ -2663,6 +2789,14 @@ $('s3run').addEventListener('click',async function(){
         if(tooBigAny)linesM.push('画像が大きすぎるため、処理の途中で止めました（メモリ不足でページが落ちるのを防ぐためです）。表示されているのは途中までの結果です。作業解像度（長辺）を下げてから、もう一度変換してください。');
         s3showAutoResult(linesM.join('\n'),cappedAny||tooBigAny);
         s3setStatus(tooBigAny?('画像が大きすぎるため、途中で処理を止めました。作業解像度（長辺）を下げてから、もう一度変換してください。途中までの結果はステップ4にあります。'):(cappedAny?('タイル数が上限の '+MIN_TILE_CAP+' 枚に達したため分割を止めました。最終的な合計枚数: '+totalOff+' 枚。結果はステップ4にあります。'):(overOff?('完了しましたが、'+overOff+'枚が最大'+MIN_MAX_DEPTH+'段階まで分割しても上限を超えています。結果はステップ4にあります。'):('完了しました。最終的な合計枚数: '+totalOff+' 枚。所要 '+Math.round((Date.now()-t0)/1000)+' 秒。結果はステップ4にあります。'))));
+      }else if(probe.mode==='layer'){
+        var layerColorTotal=0; results.forEach(function(r){ layerColorTotal+=(r.layerColors||0); });
+        var splitAnyL=results.some(function(r){return r.tiles.some(function(t){return t.depth})});
+        var linesL=['色レイヤー方式で変換しました。','最終的な合計枚数: '+totalOff+' 枚（色数 '+layerColorTotal+' 色）','全レイヤーのviewBoxは全体共通です。ファイル名の番号の小さい順に下から同じ位置へ重ねて貼ってください。','目標枚数の自動調整は、色レイヤー方式では併用しません（枚数は色数で決まります）。'];
+        if(splitAnyL)linesL.push('上限サイズを超えた色は、その色だけをグリッド状に分割しています（番号は「元の番号-枝番」です）。');
+        if(overOff)linesL.push(overOff+' 枚が、最大'+RESPLIT_MAX_DEPTH+'段階まで分割しても上限を超えたため、「上限超過」のまま出力しています。');
+        s3showAutoResult(linesL.join('\n'),overOff>0);
+        s3setStatus(overOff?('完了しましたが、'+overOff+'枚が上限を超えています。結果はステップ4にあります。'):('完了しました。最終的な合計枚数: '+totalOff+' 枚（色数 '+layerColorTotal+' 色）。所要 '+Math.round((Date.now()-t0)/1000)+' 秒。結果はステップ4にあります。'));
       }else{
         var kaTooBigAny=results.some(function(r){return r.kaTooBig});
         if(kaTooBigAny){
@@ -2799,7 +2933,7 @@ function renderResults(){
     /* 再分割しても収まらなかったタイルの明示 */
     var stuckTiles=tiles.filter(function(t){return t.stuck});
     if(stuckTiles.length){ var sb=document.createElement('p'); sb.className='stuckbox';
-      sb.textContent='タイル '+stuckTiles.map(function(t){return String(t.n)+'（'+(t.bytes/1000).toFixed(1)+'KB）'}).join('、')+' は、最大'+maxDepthFor+'段階まで再分割しても1枚の上限 '+(o.limit/1000).toFixed(1)+'KB に収まりませんでした。これ以上分割しても収まらない可能性が高いタイルです。'+(res.minMode?'最小枚数モードでは画質を落とす処理を行わないため、このタイルはこのままのサイズで出力されています。軽くしたい場合はグリッド方式で作り直してください。':(o.noReduce?'「サイズ超過時は減色しない」がONのため、色を減らして収めることはしていません。このタイルは上限超過のまま出力されています。収めたい場合は、分割数を増やす・輪郭の簡略化を上げる・作業解像度を下げる、のいずれかで作り直してください。':'色数の上限を下げる・輪郭の簡略化を上げる・作業解像度を下げる、のいずれかで軽くしてから作り直してください。'));
+      sb.textContent='タイル '+stuckTiles.map(function(t){return String(t.n)+'（'+(t.bytes/1000).toFixed(1)+'KB）'}).join('、')+' は、最大'+maxDepthFor+'段階まで再分割しても1枚の上限 '+(o.limit/1000).toFixed(1)+'KB に収まりませんでした。これ以上分割しても収まらない可能性が高いタイルです。'+(res.minMode?'最小枚数モードでは画質を落とす処理を行わないため、このタイルはこのままのサイズで出力されています。軽くしたい場合はグリッド方式で作り直してください。':(res.layerMode?'色レイヤー方式では、この色だけを分割して収める対応をしていますが、それでも収まりませんでした。このピースは上限超過のまま出力されています。色数を減らす・輪郭の簡略化を上げる・作業解像度を下げる、のいずれかで作り直してください。':(o.noReduce?'「サイズ超過時は減色しない」がONのため、色を減らして収めることはしていません。このタイルは上限超過のまま出力されています。収めたい場合は、分割数を増やす・輪郭の簡略化を上げる・作業解像度を下げる、のいずれかで作り直してください。':'色数の上限を下げる・輪郭の簡略化を上げる・作業解像度を下げる、のいずれかで軽くしてから作り直してください。')));
       block.appendChild(sb); }
     var splitTiles=tiles.filter(function(t){return t.depth});
     if(splitTiles.length){ var si2=document.createElement('p'); si2.className='hint'; si2.style.margin='0 0 10px';
@@ -2808,6 +2942,9 @@ function renderResults(){
     if(res.minMode&&!splitTiles.length){ var mi2=document.createElement('p'); mi2.className='hint'; mi2.style.margin='0 0 10px';
       mi2.textContent='最小枚数モード: 全体が1枚に収まったため、分割は行いませんでした。最終枚数は '+tiles.length+' 枚です。';
       block.appendChild(mi2); }
+    if(res.layerMode){ var li3=document.createElement('p'); li3.className='hint'; li3.style.margin='0 0 10px';
+      li3.textContent='色レイヤー方式: 色ごとに1枚のSVGです（'+(res.layerColors||0)+' 色／'+tiles.length+' 枚）。全レイヤーのviewBoxは全体共通なので、番号の小さい順に下から同じ位置へ重ねて貼ると絵が再現できます。'+(splitTiles.length?'上限を超えた色は、その色だけを分割しています（番号は「元の番号-枝番」です）。':'');
+      block.appendChild(li3); }
     if(res.minMode&&res.minCapped){ var cb2=document.createElement('p'); cb2.className='stuckbox';
       cb2.textContent='タイル数が上限の '+MIN_TILE_CAP+' 枚に達したため、途中で分割を止めました。これ以上分割すると枚数が増えすぎるためです。上限を超えたままのタイルが結果に含まれています。';
       block.appendChild(cb2); }
@@ -2830,7 +2967,7 @@ function renderResults(){
     /* タイルグリッド */
     var hasSplit=res.tiles.some(function(t){return t.depth});
     var grid=document.createElement('div'); grid.className='tilegrid';
-    grid.style.gridTemplateColumns=hasSplit?('repeat(auto-fill,minmax(62px,1fr))'):('repeat('+o.cols+',minmax(0,1fr))');
+    grid.style.gridTemplateColumns=(hasSplit||res.layerMode)?('repeat(auto-fill,minmax(62px,1fr))'):('repeat('+o.cols+',minmax(0,1fr))');
     res.tiles.forEach(function(t,idx){
       var b=document.createElement('button'); b.type='button'; b.className='cell';
       b.setAttribute('aria-label','タイル '+t.n+'番('+(t.r+1)+'行'+(t.c+1)+'列'+(t.depth?'・再分割'+t.depth+'段階目':'')+')');
@@ -2913,6 +3050,7 @@ function partZipFiles(res){
   var enc=new TextEncoder(),files=res.tiles.filter(function(t){return !t.empty}).map(function(t){return {name:tileNameFor(res,t),data:enc.encode(t.svg)}});
   var o=res.opts,lines=['部品: '+res.name,'画像サイズ(作業解像度): '+res.W+' x '+res.H,'分割: '+o.cols+' x '+o.rows+' (重なり '+o.overlap+'px)','viewBox: '+(o.global?'全体と同じ':'タイルごと')+(o.anchorOn?' / 位置合わせの目印あり':'')];
   if(res.minMode){ lines.push('最小枚数モード: 全体を1枚から始め、上限を超えたタイルだけを最大'+MIN_MAX_DEPTH+'段階まで4分割しました。最終枚数: '+res.tiles.filter(function(t){return !t.empty}).length+' 枚。画質を落とす処理(簡略化・点除去・ノイズ除去・色数の削減)は行っていません。'); if(res.minCapped)lines.push('タイル数が上限の '+MIN_TILE_CAP+' 枚に達したため、途中で分割を止めました。'); if(res.minTooBig)lines.push('画像が大きすぎるため、途中で処理を止めました。表示されているのは途中までの結果です。作業解像度(長辺)を下げて作り直してください。'); }
+  if(res.layerMode){ lines.push('色レイヤー方式: 画像全体を '+(res.layerColors||0)+' 色に減色し、色ごとに1枚のSVGを作りました。全レイヤーのviewBoxは全体共通です。ファイル名の番号の小さい順に下から同じ位置へ重ねて貼ると、絵が再現できます。下に来る色の領域は '+(o.layerExpand||0)+'px 膨らませてあり、上の色で覆うことで境界の隙間を防ぎます。'); if(res.tiles.some(function(t){return t.depth}))lines.push('上限サイズを超えた色は、その色だけをグリッド状に分割しています。番号は「元の番号-枝番」(例: 3-1)で、同じ色のピースは番号順に貼ってください。'); }
   if(res.kaTooBig){ lines.push('画像が大きすぎるため、途中で処理を止めました。表示されているのは途中までの結果です。作業解像度(長辺)を下げて作り直してください。'); }
   if(res.tiles.some(function(t){return t.depth})){ lines.push('上限を超えたタイルは再分割しています。番号は「元の番号-枝番」(例: 12-1)で、viewBoxは全体のままなので他のタイルと同じように重ねられます。'); }
   if(res.tiles.some(function(t){return t.stuck})){ lines.push('※印のタイルは最大'+(res.minMode?MIN_MAX_DEPTH:RESPLIT_MAX_DEPTH)+'段階まで再分割しても上限サイズに収まらなかったタイルです。これ以上分割しても収まらない可能性があります。'); }
