@@ -138,6 +138,9 @@ textarea{width:100%;min-height:110px;font:12px/1.4 var(--f-mono);background:var(
 .part img{width:72px;height:72px;object-fit:contain;background:repeating-conic-gradient(var(--chk-a) 0 25%,var(--chk-b) 0 50%) 0 0/12px 12px;border-radius:6px;border:1px solid var(--line);flex:none}
 .part .meta{flex:1;min-width:0;display:grid;gap:6px}
 .part .meta small{color:var(--muted);font-size:12px}
+.partdiv{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:13px;color:var(--muted)}
+.partdiv input{width:48px;flex:none;padding:6px 8px}
+.partdiv .x{color:var(--muted)}
 .partblock{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
 .partblock:first-of-type{border-top:none;padding-top:0;margin-top:0}
 .ogbox{margin:0 0 14px}
@@ -405,6 +408,7 @@ nav.steps a{color:var(--fg);text-decoration:none;border:1px solid var(--line);ba
     <label class="chk" style="margin-top:8px"><input type="checkbox" id="useWhole"><span><strong>全体を使う</strong> — 切り出さず、画像全体をそのままステップ3の入力にする(部品がある場合は、全体も含めて処理します)</span></label>
     <div class="partlist" id="partList"></div>
     <p class="hint" id="partSummary">部品はまだありません。「全体を使う」にチェックするか、画像を囲んで部品を作ってください。</p>
+    <p class="hint">切り出した部品の分割数は、ステップ3の「分割数(横 × 縦)」を全体用として、部品の大きさに比例して自動で少なくなります（例: 全体が4×4で、幅・高さとも全体の半分の部品なら2×2）。一番再現したい部分だけ細かく割りたいときは、部品ごとの「分割数」欄に数字を入れてください。空欄に戻すと自動に戻ります。</p>
   </section>
 
   <!-- STEP 3 -->
@@ -446,7 +450,7 @@ nav.steps a{color:var(--fg);text-decoration:none;border:1px solid var(--line);ba
       <div class="field" id="s3hybridField" hidden><label for="s3hybridMin">レイヤー扱いの最小面積 <span class="val" id="s3hybridMinV">1</span> %</label><input type="range" id="s3hybridMin" min="0.1" max="10" step="0.1" value="1"><p class="sub">ハイブリッド方式専用のしきい値です。減色後の色のうち、不透明部分全体に対してこの割合以上の面積を持つ色を「大きな単色エリア」として色レイヤーにまとめ、それ未満の色の部分はグリッドの細部タイルで元の色のまま拾います。小さくするとレイヤーになる色が増えて枚数が減りやすく、大きくすると細部タイルが増えて再現度が上がります（その分枚数も増えます）。</p></div>
       <div class="field"><span class="lbl">分割数(横 × 縦)</span>
         <div class="pair"><input type="number" id="s3cols" min="1" max="12" value="4" inputmode="numeric" aria-label="横の分割数"><span>×</span><input type="number" id="s3rows" min="1" max="12" value="4" inputmode="numeric" aria-label="縦の分割数"></div>
-        <p class="sub">タイルが増えるほど総レイヤー数が増えます。</p></div>
+        <p class="sub">全体（「全体を使う」の画像）の分割数です。ステップ2で切り出した部品は、全体と同じ分割数にはならず、部品の大きさに比例して自動で少なくなります。部品ごとに数字を指定した場合はそちらが優先されます。タイルが増えるほど総レイヤー数が増えます。</p></div>
       <div class="field"><label for="s3limitKB">1枚の上限サイズ (KB)</label><input type="number" id="s3limitKB" min="2" max="200" step="0.5" value="15" inputmode="decimal"><p class="sub">1KB = 1000バイトで計算します。</p></div>
       <div class="field"><label for="s3budget">総レイヤー予算</label><input type="number" id="s3budget" min="20" max="5000" step="10" value="1000" inputmode="numeric"><p class="sub">全タイルのパス数の合計の上限です(部品ごと)。</p></div>
       <div class="field"><label for="s3targetTiles">目標枚数（合計）</label><input type="number" id="s3targetTiles" min="10" max="2000" step="10" value="100" inputmode="numeric"><p class="sub">変換対象の全部品の出力タイル数の合計の目標です（位置合わせガイドは含みません）。</p></div>
@@ -465,7 +469,7 @@ nav.steps a{color:var(--fg);text-decoration:none;border:1px solid var(--line);ba
         <label class="chk"><input type="checkbox" id="s3anchors" checked><span>位置合わせの目印を付ける(「全体と同じ」のとき)</span></label>
         <p class="sub">各SVGに、画像と同じ色の極小の点(2px)を足します。読み込み先が図形の大きさを基準に置く場合でも、全タイルが同じ位置と大きさで読み込まれ、重なって揃います。位置が合う方を選んでください。</p></div>
       <div class="field" style="grid-column:1/-1"><label class="chk"><input type="checkbox" id="s3makeGuide" checked><span>位置合わせ用のガイドを1枚つくる</span></label>
-        <p class="sub">全体を少ない色(最大16色)で1枚にまとめたSVGです。先に置いて位置と大きさを決める目安にします。最後に削除する前提なので、レイヤー予算には含めません。</p></div>
+        <p class="sub">全体を少ない色(最大16色)で1枚にまとめたSVGです。先に置いて位置と大きさを決める目安にします。最後に削除する前提なので、レイヤー予算には含めません。「サイズ超過時は減色しない」「色を減らさない（全色保持）」がONでも、ガイドだけは1枚の上限サイズに収まるまで色数と細部を自動で落として軽くします（位置と大きさの目安としての役割は変わりません）。</p></div>
     </div>
     <details><summary>詳細設定</summary>
       <div class="fields" style="margin-top:12px">
@@ -1562,7 +1566,8 @@ cropCv.addEventListener('pointerup',cropEnd);
 cropCv.addEventListener('pointercancel',function(){dragStart=null;dragCur=null;drawCrop()});
 function pushPart(name,canvas,x,y,w,h,defer){
   partSeq++;
-  var p={id:partSeq,name:name,canvas:canvas,x:x,y:y,w:w,h:h};
+  /* cols/rows は部品ごとの分割数の指定。null = 自動(全体の分割数を部品の大きさに比例させる) */
+  var p={id:partSeq,name:name,canvas:canvas,x:x,y:y,w:w,h:h,cols:null,rows:null};
   parts.push(p);
   if(!defer){ renderParts(); clearAllResults(); }
   return p;
@@ -1575,6 +1580,29 @@ function addPart(x,y,w,h){
   if(cutModeOn())eraseRectFromWork(x,y,w,h);
   $('cropInfo').textContent='「'+p.name+'」を追加しました('+w+'×'+h+' px)。続けて別の場所を囲めます。';
 }
+/* 部品の自動分割数: ステップ3の分割数(全体用)を、部品の幅・高さが作業画像全体に
+   対して占める割合で比例させる。全体と同じ分割数にはならず、小さい部品ほど少なくなる。
+   タイル1枚あたりの大きさが全体変換時とほぼ同じになるため、1枚の上限サイズにも収まりやすい */
+function partAutoDiv(p){
+  var baseCols=clamp(Math.round(num('s3cols',4)),1,12), baseRows=clamp(Math.round(num('s3rows',4)),1,12);
+  var refW=cropSrc?cropSrc.width:0, refH=cropSrc?cropSrc.height:0;
+  if(!refW||!refH)return {cols:baseCols,rows:baseRows,baseCols:baseCols,baseRows:baseRows};
+  return {
+    cols:clamp(Math.round(baseCols*p.w/refW),1,baseCols),
+    rows:clamp(Math.round(baseRows*p.h/refH),1,baseRows),
+    baseCols:baseCols, baseRows:baseRows
+  };
+}
+function partDivNote(p){
+  var a=partAutoDiv(p);
+  var cols=p.cols||a.cols, rows=p.rows||a.rows;
+  if(p.cols||p.rows)return '分割数 '+cols+'×'+rows+'（部品ごとに指定。空欄の側は自動）';
+  return '分割数 '+cols+'×'+rows+'（自動: 全体 '+a.baseCols+'×'+a.baseRows+' に対して大きさに比例）';
+}
+function updatePartAutoNotes(){
+  if(typeof parts==='undefined')return;
+  parts.forEach(function(p){ var el=document.getElementById('partDivNote-'+p.id); if(el)el.textContent=partDivNote(p); });
+}
 function renderParts(){
   var list=$('partList'); list.innerHTML='';
   parts.forEach(function(p,i){
@@ -1585,6 +1613,29 @@ function renderParts(){
     inp.addEventListener('input',function(){ p.name=inp.value; updatePartSummary(); });
     var sm=document.createElement('small'); sm.textContent='No.'+(i+1)+' ・ '+p.w+'×'+p.h+' px ・ 位置('+p.x+','+p.y+')';
     meta.appendChild(inp); meta.appendChild(sm);
+    /* 部品ごとの分割数。空欄 = 自動(大きさに比例)。数字を入れるとその部品だけ固定される。
+       一番再現したい部分は、ここを増やすとその部分だけ細かく割れる */
+    var divRow=document.createElement('div'); divRow.className='partdiv';
+    var divLbl=document.createElement('span'); divLbl.textContent='分割数'; divRow.appendChild(divLbl);
+    function divInput(key,label){
+      var el=document.createElement('input'); el.type='number'; el.min='1'; el.max='12'; el.step='1';
+      el.inputMode='numeric'; el.placeholder='自動'; el.setAttribute('aria-label',p.name+'の'+label+'の分割数（空欄で自動）');
+      if(p[key])el.value=String(p[key]);
+      el.addEventListener('input',function(){
+        var v=parseInt(el.value,10);
+        p[key]=(isFinite(v)&&v>=1)?clamp(v,1,12):null;
+        var note=document.getElementById('partDivNote-'+p.id); if(note)note.textContent=partDivNote(p);
+        clearAllResults();
+      });
+      el.addEventListener('change',function(){ if(p[key])el.value=String(p[key]); });
+      return el;
+    }
+    divRow.appendChild(divInput('cols','横'));
+    var xspan=document.createElement('span'); xspan.className='x'; xspan.textContent='×'; divRow.appendChild(xspan);
+    divRow.appendChild(divInput('rows','縦'));
+    var divNote=document.createElement('small'); divNote.id='partDivNote-'+p.id; divNote.textContent=partDivNote(p);
+    divRow.appendChild(divNote);
+    meta.appendChild(divRow);
     var del=document.createElement('button'); del.type='button'; del.className='btn danger'; del.textContent='削除';
     del.addEventListener('click',function(){ parts=parts.filter(function(q){return q.id!==p.id}); renderParts(); drawCrop(); clearAllResults(); });
     row.appendChild(img); row.appendChild(meta); row.appendChild(del);
@@ -1926,8 +1977,10 @@ function getInputs(){
   if(fresh&&(!cropSrc||cropSyncKey!==s1workKey()))syncStep2Source();
   var wc=cropSrc||fresh; if(!wc)return [];
   var out=[];
-  if($('useWhole').checked){ var c=document.createElement('canvas'); c.width=wc.width;c.height=wc.height; c.getContext('2d').drawImage(wc,0,0); out.push({name:'全体',canvas:c}); }
-  parts.forEach(function(p){ var c=document.createElement('canvas'); c.width=p.canvas.width;c.height=p.canvas.height; c.getContext('2d').drawImage(p.canvas,0,0); out.push({name:p.name||'部品',canvas:c}); });
+  /* refW/refH は作業画像全体の大きさ。切り出した部品の自動分割数は、
+     部品の大きさ(p.w/p.h)が全体に対して占める割合で決める(s3readOptsFor) */
+  if($('useWhole').checked){ var c=document.createElement('canvas'); c.width=wc.width;c.height=wc.height; c.getContext('2d').drawImage(wc,0,0); out.push({name:'全体',canvas:c,isWhole:true,refW:wc.width,refH:wc.height,partW:wc.width,partH:wc.height}); }
+  parts.forEach(function(p){ var c=document.createElement('canvas'); c.width=p.canvas.width;c.height=p.canvas.height; c.getContext('2d').drawImage(p.canvas,0,0); out.push({name:p.name||'部品',canvas:c,cols:p.cols||null,rows:p.rows||null,refW:wc.width,refH:wc.height,partW:p.w,partH:p.h}); });
   return out;
 }
 
@@ -1946,12 +1999,28 @@ function s3isHybrid(){ return s3effMode()==='hybrid'; }
 function s3keepAllOn(){ return s3effMode()==='grid'&&!!($('s3keepAll')&&$('s3keepAll').checked); }
 /* グリッド方式の「サイズ超過時は減色しない（分割で対応）」トグル。最小枚数モード・色レイヤー方式では対象外 */
 function s3noReduceOn(){ return s3effMode()==='grid'&&!!($('s3noReduce')&&$('s3noReduce').checked); }
-function s3readOptsFor(srcCanvas){
+function s3readOptsFor(input){
+  /* input は部品({canvas,cols,rows,refW,refH,partW,partH,isWhole})か、従来通り canvas そのもの */
+  var srcCanvas=(input&&input.canvas)?input.canvas:input;
   var modeMin=s3isMin();
   var modeLayer=s3isLayer();
   var modeHybrid=s3isHybrid();
   var keepAll=!modeMin&&s3keepAllOn();
-  var cols=clamp(Math.round(num('s3cols',4)),1,12),rows=clamp(Math.round(num('s3rows',4)),1,12);
+  var baseCols=clamp(Math.round(num('s3cols',4)),1,12),baseRows=clamp(Math.round(num('s3rows',4)),1,12);
+  var cols=baseCols,rows=baseRows,divNote='';
+  if(input&&input.canvas&&!input.isWhole&&input.refW>0&&input.refH>0){
+    /* 切り出した部品は全体と同じ分割数にしない。部品の大きさが全体に対して
+       占める割合で比例させ、部品ごとに指定された数字があればそちらを優先する */
+    var autoCols=clamp(Math.round(baseCols*(input.partW||srcCanvas.width)/input.refW),1,baseCols);
+    var autoRows=clamp(Math.round(baseRows*(input.partH||srcCanvas.height)/input.refH),1,baseRows);
+    cols=input.cols?clamp(Math.round(input.cols),1,12):autoCols;
+    rows=input.rows?clamp(Math.round(input.rows),1,12):autoRows;
+    divNote=(input.cols||input.rows)
+      ? ('分割数 '+cols+'×'+rows+'（部品ごとに指定。全体用の設定は '+baseCols+'×'+baseRows+'）')
+      : ('分割数 '+cols+'×'+rows+'（自動: 全体 '+baseCols+'×'+baseRows+' に対して部品の大きさに比例）');
+  }else if(input&&input.isWhole){
+    divNote='分割数 '+cols+'×'+rows+'（全体）';
+  }
   var limit=Math.round(clamp(num('s3limitKB',15),2,200)*1000);
   var budget=clamp(Math.round(num('s3budget',1000)),20,5000);
   var tiles=cols*rows;
@@ -1978,6 +2047,7 @@ function s3readOptsFor(srcCanvas){
      専用設定(不透明部分に対する面積の割合 %)から読む */
   var hybridMinPct=clamp(num('s3hybridMin',1),0.1,10);
   return { mode:modeMin?'min':(modeLayer?'layer':(modeHybrid?'hybrid':'grid')), keepAll:keepAll, noReduce:noReduceOn,
+    baseCols:baseCols, baseRows:baseRows, divNote:divNote,
     layerColors:layerColors, layerExpand:layerExpand, hybridMinPct:hybridMinPct,
     /* 全色保持(グリッド)では、タイル生成は最小枚数モードと同じ buildTileMin を使う。
        その際の「作らずに over を返す」早期終了の深さ上限は、グリッド側の再分割の
@@ -1993,6 +2063,15 @@ function s3readOptsFor(srcCanvas){
     sharp:Math.round(num('s3sharp',0)),contrast:num('s3contrast',0)/100,sat:num('s3sat',0)/100,bright:num('s3bright',0)*2.55,
     makeGuide:$('s3makeGuide').checked, global:(modeLayer||modeHybrid)?true:(radio('s3vb')!=='local'),abs:radio('s3pf')==='abs',anchorOn:anchorOn,nAnch:nAnch,
     resplit:(modeLayer||modeHybrid)?false:resplitOn };
+}
+/* 部品ごとに分割数が違うため、予算チェックは全部品分を見る
+   (小さい部品だけ見て通しても、全体の変換で予算不足になるため) */
+function s3budgetTooSmall(inputs){
+  for(var i=0;i<inputs.length;i++){
+    var o=s3readOptsFor(inputs[i]);
+    if(o.mode!=='min'&&!o.keepAll&&!o.noReduce&&o.cap<2)return true;
+  }
+  return false;
 }
 function s3updateReadout(){
   ['s3maxColors','s3longSide','s3overlap','s3smooth','s3eps','s3minArea','s3cutEdge','s3sharp','s3contrast','s3sat','s3bright','s3layerColors','s3layerExpand','s3hybridMin'].forEach(function(id){var e=$(id+'V');if(e)e.textContent=$(id).value});
@@ -2020,7 +2099,11 @@ function s3updateReadout(){
     line=cols+'×'+rows+' = '+tiles+'タイル / 上限 '+(limit/1000).toFixed(1)+'KB / 1タイル最大 '+kMax+'色 / サイズ超過時は減色しない ON: サイズや総レイヤー予算に収まらなくても、色数を設定値より下げることはありません。超えたタイルは再分割（最大3段階）で割って収め、収まらないタイルは結果画面で「上限超過」として表示します。';
   }else if(cap<2){ r.classList.add('warn'); line+='\n予算に対してタイルが多すぎます。分割数を減らすか、予算を増やしてください。'; }
   else if(cap<num('s3maxColors',64)){ r.classList.add('warn'); line+='\nレイヤー予算のため、色数は1タイル '+cap+'色までに制限される場合があります。'; }
+  if(!s3isMin()&&!s3isLayer()&&typeof parts!=='undefined'&&parts.length){
+    line+='\n切り出した部品（'+parts.length+'件）は全体と同じ分割数にはならず、大きさに比例して自動で少なくなります（部品ごとに指定した数字がある場合はそちら優先）。各部品の分割数はステップ2の部品リストで確認・変更できます。';
+  }
   r.textContent=line;
+  if(typeof updatePartAutoNotes==='function')updatePartAutoNotes();
 }
 /* 分割方式の切り替え: モードごとに使わない設定を無効化し、その旨を注記で示す。
    色レイヤー方式では専用設定(色数・膨らませ)だけを表示し、グリッド系の設定
@@ -2392,6 +2475,111 @@ async function buildTile3(img,t,o){
   if(!o.global){ innerGlobal=buildInner3(best.layers,best.eps,best.minA,t.ex0,t.ey0,tile.w,tile.h,o.abs).inner; }
   return { svg:head+best.inner+tail,innerGlobal:innerGlobal,bytes:best.bytes,count:best.count+ancN,k:best.k,over:best.bytes>o.limit,reduced:best.k<o.kMax };
 }
+/* ---------- 位置合わせガイド ----------
+   ガイドは全体を1枚にしたSVGで、GT7に入れる以上タイルと同じく1枚の上限サイズ
+   (既定15KB)に収まらないと使えない。以前は変換設定をそのまま引き継いでいたため、
+   「サイズ超過時は減色しない」がON(既定)だと色数を16色から下げられず、上限を
+   超えたガイドがそのまま出力されていた。
+   ガイドは位置と大きさの目安で最後に削除する前提なので、タイル側の設定
+   (減色しない/全色保持)には従わず、上限に収まるまで段階的に軽くする:
+   1) 最大16色で作る(buildTile3 が上限超過時に色数を下げる)
+   2) それでも超える場合は色数・輪郭の簡略化・小さな点の除去を強める
+   3) それでも超える場合は、トレースする解像度を落として作り、パスの座標を
+      元の大きさへ拡大して戻す(viewBoxは元のままなので位置はズレない) */
+function scaleImg3(img,f){
+  var W2=Math.max(8,Math.round(img.W*f)),H2=Math.max(8,Math.round(img.H*f));
+  var data=new Uint8ClampedArray(W2*H2*4),mask=img.mask?new Uint8Array(W2*H2):null;
+  for(var y=0;y<H2;y++){
+    var y0=Math.floor(y*img.H/H2),y1=Math.max(y0+1,Math.floor((y+1)*img.H/H2));
+    for(var x=0;x<W2;x++){
+      var x0=Math.floor(x*img.W/W2),x1=Math.max(x0+1,Math.floor((x+1)*img.W/W2));
+      var sr=0,sg=0,sb=0,sm=0,n=0,xx,yy,i;
+      for(yy=y0;yy<y1;yy++)for(xx=x0;xx<x1;xx++){
+        i=yy*img.W+xx;
+        if(img.mask&&!img.mask[i])continue;
+        sr+=img.data[i*4];sg+=img.data[i*4+1];sb+=img.data[i*4+2];sm++;n++;
+      }
+      var o=(y*W2+x)*4,total=(x1-x0)*(y1-y0);
+      if(n>0){ data[o]=sr/n;data[o+1]=sg/n;data[o+2]=sb/n;data[o+3]=255; }
+      else{ data[o]=255;data[o+1]=255;data[o+2]=255;data[o+3]=0; }
+      if(mask)mask[y*W2+x]=(sm/total>=0.3)?1:0;
+    }
+  }
+  return {W:W2,H:H2,data:data,mask:mask,anchors:[]};
+}
+/* パスの座標を sx/sy 倍する。生成するパスは M/L/l の座標対と h/v の単独値だけなので、
+   コマンドを見ながら x と y を交互に拡大する(相対座標の差分も同じ倍率でよい) */
+function scalePathInner3(inner,sx,sy){
+  function fmt(v){ var r=Math.round(v*10)/10; return (r%1===0)?String(r):r.toFixed(1); }
+  return inner.replace(/d="([^"]*)"/g,function(m,d){
+    var toks=d.match(/[MLlhvzZ]|-?\d+(?:\.\d+)?/g)||[],out='',cmd='',pair=0;
+    for(var i=0;i<toks.length;i++){
+      var t=toks[i];
+      if(/^[MLlhvzZ]$/.test(t)){ cmd=t;pair=0;out+=t;continue; }
+      var v=parseFloat(t),scaled;
+      if(cmd==='h')scaled=v*sx;
+      else if(cmd==='v')scaled=v*sy;
+      else{ scaled=v*((pair%2===0)?sx:sy);pair++; }
+      var s=fmt(scaled);
+      if(out&&!/^[MLlhvzZ]$/.test(out[out.length-1])&&s[0]!=='-')out+=' ';
+      out+=s;
+    }
+    return 'd="'+out+'"';
+  });
+}
+async function buildGuide3(img,o){
+  var baseEps=(o.mode==='min')?1.35:Math.max(o.eps||0,0.6)*1.5;
+  var baseMinArea=(o.mode==='min')?8:Math.max(o.minArea||0,2)*2;
+  var basePasses=(o.mode==='min')?0:(o.modePasses||0);
+  /* ガイド専用設定: noReduce/keepAll は引き継がない(上限に収めるため色数を下げてよい)。
+     viewBox は全体共通に固定し、タイルと重ねたときの位置を合わせる */
+  function guideOpts(k,eps,minA,passes){
+    return Object.assign({},o,{kMax:k,eps:eps,minArea:minA,modePasses:passes,
+      noReduce:false,keepAll:false,global:true});
+  }
+  var ladder=[
+    {k:16,eps:baseEps,minA:baseMinArea,passes:basePasses,light:''},
+    {k:12,eps:baseEps*1.8,minA:baseMinArea*3,passes:Math.max(basePasses,1),light:'上限に収めるため軽量化済み'},
+    {k:8,eps:baseEps*3,minA:baseMinArea*8,passes:2,light:'上限に収めるため軽量化済み'},
+    {k:6,eps:baseEps*4.5,minA:baseMinArea*20,passes:2,light:'上限に収めるため軽量化済み'},
+    {k:4,eps:baseEps*7,minA:baseMinArea*50,passes:3,light:'上限に収めるため軽量化済み'},
+    {k:3,eps:baseEps*10,minA:baseMinArea*120,passes:3,light:'上限に収めるため軽量化済み'}
+  ];
+  var smallest=null,i,res;
+  for(i=0;i<ladder.length;i++){
+    if(s3cancelled)return null;
+    var st=ladder[i];
+    res=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:img.W,ey1:img.H},guideOpts(st.k,st.eps,st.minA,st.passes));
+    if(s3cancelled)return null;
+    if(res.empty)return null;
+    res.guideLight=st.light||(res.k<16?'上限に収めるため軽量化済み':'');
+    if(!smallest||res.bytes<smallest.bytes)smallest=res;
+    if(res.bytes<=o.limit)return res;
+    await tick();
+  }
+  /* 解像度を落としてトレースし、座標を元の大きさへ戻す最終手段 */
+  var factors=[0.5,0.35,0.25,0.16,0.1,0.06];
+  var anc='',ancN=0;
+  if(img.anchors)img.anchors.forEach(function(a){ anc+=rectPathStr3(a.x,a.y,a.s,a.hex,o.abs);ancN++; });
+  for(i=0;i<factors.length;i++){
+    if(s3cancelled)return null;
+    var simg=scaleImg3(img,factors[i]);
+    if(Math.max(simg.W,simg.H)<24&&i<factors.length-1)continue;
+    var sres=await buildTile3(simg,{r:0,c:0,ex0:0,ey0:0,ex1:simg.W,ey1:simg.H},
+      guideOpts(8,Math.max(1.2,baseEps),Math.max(4,baseMinArea),2));
+    if(s3cancelled)return null;
+    if(sres.empty)continue;
+    var inner=scalePathInner3(sres.innerGlobal,img.W/simg.W,img.H/simg.H)+anc;
+    var svg=svgHeader(img.W,img.H)+inner+'</svg>';
+    var cand={svg:svg,innerGlobal:inner,bytes:svg.length,count:sres.count+ancN,k:sres.k,
+      over:svg.length>o.limit,reduced:true,guideLight:'上限に収めるため軽量化済み'};
+    if(!smallest||cand.bytes<smallest.bytes)smallest=cand;
+    if(cand.bytes<=o.limit)return cand;
+    await tick();
+  }
+  return smallest;
+}
+
 /* ---------- 最小枚数モード(全部残す) ----------
    画質を落とす処理を一切行わないタイル生成と、全体1枚から始めて
    上限を超えたタイルだけを4分割していく再帰処理。 */
@@ -2646,7 +2834,7 @@ async function convertOneLayer(input,img,o){
     q.rank=null; q.pal=null; tile.px=null; tile.mask=null;
   }
   var guide=null;
-  if(!s3cancelled&&o.makeGuide){ var gres=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:W,ey1:H},Object.assign({},o,{kMax:16,eps:o.eps*1.5,minArea:o.minArea*2})); if(!gres.empty)guide=gres; }
+  if(!s3cancelled&&o.makeGuide){ var gres=await buildGuide3(img,o); if(gres)guide=gres; }
   /* 結果表示側(グリッド線やタイル総数)は opts の cols/rows/tiles を参照するため、
      実際のレイヤー総数に合わせておく */
   o.tiles=tiles.length; o.cols=1; o.rows=1;
@@ -2745,7 +2933,7 @@ async function convertOneHybrid(input,img,o){
   }
   var guide=null;
   /* 重すぎて途中で止めた場合は、全体を1枚で作るガイドも作らない(同じく重いため) */
-  if(!s3cancelled&&o.makeGuide&&!tooBig){ var gres=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:W,ey1:H},Object.assign({},o,{kMax:16,eps:o.eps*1.5,minArea:o.minArea*2})); if(!gres.empty)guide=gres; }
+  if(!s3cancelled&&o.makeGuide&&!tooBig){ var gres=await buildGuide3(img,o); if(gres)guide=gres; }
   /* 結果表示側(グリッド線やタイル総数)は opts の cols/rows/tiles を参照するため、
      色レイヤー方式と同じく実際のピース総数に合わせておく */
   o.tiles=tiles.length; o.cols=1; o.rows=1;
@@ -2844,7 +3032,7 @@ async function processGridTileKeepAll(img,t,o,partName,st){
   return kept;
 }
 async function convertOne(input){
-  var o=s3readOptsFor(input.canvas);
+  var o=s3readOptsFor(input);
   if(o.mode!=='min'&&!o.keepAll&&!o.noReduce&&o.cap<2)throw new Error('budget'); /* 減色しないONでは予算による色数制限を行わないため、このチェックも対象外 */
   var img=prepare3(input.canvas,o);
   img.anchors=o.anchorOn?makeAnchors3(img):[];
@@ -2852,7 +3040,7 @@ async function convertOne(input){
     var minRes=await convertOneMin(input,img,o);
     var guideM=null;
     /* 重すぎて途中で止めた場合は、全体を1枚で作るガイドも作らない(同じく重いため) */
-    if(!s3cancelled&&o.makeGuide&&!minRes.tooBig){ var gresM=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:img.W,ey1:img.H},Object.assign({},o,{kMax:16,eps:1.35,minArea:8,modePasses:0})); if(!gresM.empty)guideM=gresM; }
+    if(!s3cancelled&&o.makeGuide&&!minRes.tooBig){ var gresM=await buildGuide3(img,o); if(gresM)guideM=gresM; }
     return {name:input.name,canvas:input.canvas,W:img.W,H:img.H,opts:o,tiles:minRes.tiles,guide:guideM,totalTiles:minRes.tiles.length,minMode:true,minCapped:minRes.capped,minMaxDepth:minRes.maxDepth,minTooBig:minRes.tooBig};
   }
   if(o.mode==='layer'){
@@ -2885,7 +3073,7 @@ async function convertOne(input){
       await tick(); }
     var guideK=null;
     /* 重すぎて途中で止めた場合は、全体を1枚で作るガイドも作らない(同じく重いため) */
-    if(!s3cancelled&&o.makeGuide&&!kaTooBig){ var gresK=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:img.W,ey1:img.H},Object.assign({},o,{kMax:16,eps:o.eps*1.5,minArea:o.minArea*2})); if(!gresK.empty)guideK=gresK; }
+    if(!s3cancelled&&o.makeGuide&&!kaTooBig){ var gresK=await buildGuide3(img,o); if(gresK)guideK=gresK; }
     return {name:input.name,canvas:input.canvas,W:img.W,H:img.H,opts:o,tiles:doneK,guide:guideK,totalTiles:doneK.length,kaTooBig:kaTooBig};
   }
   var done=[];
@@ -2898,7 +3086,7 @@ async function convertOne(input){
     }else done.push(t);
     await tick(); }
   var guide=null;
-  if(!s3cancelled&&o.makeGuide){ var gres=await buildTile3(img,{r:0,c:0,ex0:0,ey0:0,ex1:img.W,ey1:img.H},Object.assign({},o,{kMax:16,eps:o.eps*1.5,minArea:o.minArea*2})); if(!gres.empty)guide=gres; }
+  if(!s3cancelled&&o.makeGuide){ var gres=await buildGuide3(img,o); if(gres)guide=gres; }
   return {name:input.name,canvas:input.canvas,W:img.W,H:img.H,opts:o,tiles:done,guide:guide,totalTiles:done.length};
 }
 async function s3convertAllInputs(inputs,statusPrefix){
@@ -2913,8 +3101,8 @@ $('s3run').addEventListener('click',async function(){
   if(s3running)return;
   var inputs=getInputs();
   if(!inputs.length){ s3setStatus('ステップ2で部品を作るか、「全体を使う」にチェックしてください。'); document.getElementById('step2').scrollIntoView({behavior:'smooth'}); return; }
-  var probe=s3readOptsFor(inputs[0].canvas);
-  if(probe.mode!=='min'&&!probe.keepAll&&!probe.noReduce&&probe.cap<2){ s3setStatus('レイヤー予算に対してタイルが多すぎます。分割数を減らすか予算を増やしてください。'); return; }
+  var probe=s3readOptsFor(inputs[0]);
+  if(s3budgetTooSmall(inputs)){ s3setStatus('レイヤー予算に対してタイルが多すぎます。分割数を減らすか予算を増やしてください。'); return; }
   var autoOn=$('s3autoAdjust')&&$('s3autoAdjust').checked&&probe.mode!=='min'&&probe.mode!=='layer'&&probe.mode!=='hybrid'; /* 最小枚数モード・色レイヤー方式・ハイブリッド方式では目標枚数の自動調整と併用しない(枚数は色数や細部の量で決まる) */
   var target=clamp(Math.round(num('s3targetTiles',100)),1,2000);
   if($('s3targetTiles'))$('s3targetTiles').value=String(target);
@@ -3163,9 +3351,10 @@ $('s3cmpRun').addEventListener('click',async function(){
   /* グリッド側は通常変換と同じ予算チェックを先に行う(色レイヤー側には予算制限がない) */
   s3forceMode='grid';
   var probeG=null;
-  try{ probeG=s3readOptsFor(inputs[0].canvas); }catch(e){ probeG=null; }
+  var budgetSmall=false;
+  try{ probeG=s3readOptsFor(inputs[0]); budgetSmall=s3budgetTooSmall(inputs); }catch(e){ probeG=null; }
   s3forceMode=null;
-  if(probeG&&!probeG.keepAll&&!probeG.noReduce&&probeG.cap<2){ s3setStatus('グリッド方式: レイヤー予算に対してタイルが多すぎます。分割数を減らすか予算を増やしてから比較してください。'); return; }
+  if(budgetSmall){ s3setStatus('グリッド方式: レイヤー予算に対してタイルが多すぎます。分割数を減らすか予算を増やしてから比較してください。'); return; }
   s3running=true;s3cancelled=false;
   $('s3run').disabled=true;$('s3cmpRun').disabled=true;$('s3stop').disabled=false;
   s3cmpReset();
@@ -3256,6 +3445,8 @@ function renderResults(){
     stat((maxB/1000).toFixed(1)+' KB','最大サイズ(上限 '+(o.limit/1000).toFixed(1)+')',overN>0);
     stat((sumK/Math.max(1,tiles.length)).toFixed(1),'1タイルの平均色数');
     block.appendChild(stats);
+    if(o.divNote&&!res.minMode&&!res.layerMode){ var dn=document.createElement('p'); dn.className='hint'; dn.style.margin='0 0 10px';
+      dn.textContent=(res.hybridMode?'細部タイルの':'')+o.divNote+'。'; block.appendChild(dn); }
     /* 再分割しても収まらなかったタイルの明示 */
     var stuckTiles=tiles.filter(function(t){return t.stuck});
     if(stuckTiles.length){ var sb=document.createElement('p'); sb.className='stuckbox';
@@ -3294,7 +3485,13 @@ function renderResults(){
     if(res.guide){ var gb=document.createElement('button'); gb.type='button'; gb.className='btn'; gb.textContent='ガイドを保存';
       gb.addEventListener('click',function(){ saveGuideOne(res); });
       row.appendChild(gb);
-      var gi=document.createElement('span'); gi.className='hint'; gi.style.margin='0'; gi.textContent='ガイド '+(res.guide.bytes/1000).toFixed(1)+'KB・'+res.guide.count+'レイヤー(位置が決まったら削除してOK)'; row.appendChild(gi); }
+      var gi=document.createElement('span'); gi.className='hint'; gi.style.margin='0';
+      gi.textContent='ガイド '+(res.guide.bytes/1000).toFixed(1)+'KB・'+res.guide.count+'レイヤー'
+        +(res.guide.over?('（上限 '+(o.limit/1000).toFixed(1)+'KB を超えているため、そのままでは使えない可能性があります）')
+          :(res.guide.guideLight?('（'+res.guide.guideLight+'）'):''))
+        +'(位置が決まったら削除してOK)';
+      if(res.guide.over)gi.style.color='var(--bad)';
+      row.appendChild(gi); }
     block.appendChild(row);
     /* 貼り順ガイド(PNG): 全ピースを番号順に並べた図。生成は非同期で、終わり次第ここへ差し込む */
     var og=document.createElement('div'); og.className='ogbox';
@@ -3565,7 +3762,7 @@ async function saveOrderGuideOne(res){
 }
 function partZipFiles(res){
   var enc=new TextEncoder(),files=res.tiles.filter(function(t){return !t.empty}).map(function(t){return {name:tileNameFor(res,t),data:enc.encode(t.svg)}});
-  var o=res.opts,lines=['部品: '+res.name,'画像サイズ(作業解像度): '+res.W+' x '+res.H,'分割: '+o.cols+' x '+o.rows+' (重なり '+o.overlap+'px)','viewBox: '+(o.global?'全体と同じ':'タイルごと')+(o.anchorOn?' / 位置合わせの目印あり':'')];
+  var o=res.opts,lines=['部品: '+res.name,'画像サイズ(作業解像度): '+res.W+' x '+res.H,'分割: '+(o.divNote||(o.cols+' x '+o.rows))+' (重なり '+o.overlap+'px)','viewBox: '+(o.global?'全体と同じ':'タイルごと')+(o.anchorOn?' / 位置合わせの目印あり':'')];
   if(res.minMode){ lines.push('最小枚数モード: 全体を1枚から始め、上限を超えたタイルだけを最大'+MIN_MAX_DEPTH+'段階まで4分割しました。最終枚数: '+res.tiles.filter(function(t){return !t.empty}).length+' 枚。画質を落とす処理(簡略化・点除去・ノイズ除去・色数の削減)は行っていません。'); if(res.minCapped)lines.push('タイル数が上限の '+MIN_TILE_CAP+' 枚に達したため、途中で分割を止めました。'); if(res.minTooBig)lines.push('画像が大きすぎるため、途中で処理を止めました。表示されているのは途中までの結果です。作業解像度(長辺)を下げて作り直してください。'); }
   if(res.layerMode){ lines.push('色レイヤー方式: 画像全体を '+(res.layerColors||0)+' 色に減色し、色ごとに1枚のSVGを作りました。全レイヤーのviewBoxは全体共通です。ファイル名の番号の小さい順に下から同じ位置へ重ねて貼ると、絵が再現できます。下に来る色の領域は '+(o.layerExpand||0)+'px 膨らませてあり、上の色で覆うことで境界の隙間を防ぎます。'); if(res.tiles.some(function(t){return t.depth}))lines.push('上限サイズを超えた色は、その色だけをグリッド状に分割しています。番号は「元の番号-枝番」(例: 3-1)で、同じ色のピースは番号順に貼ってください。'); }
   if(res.hybridMode){ lines.push('ハイブリッド方式: 大きな単色エリアは色レイヤー(色ごとに1枚)、細かい部分はグリッドの細部タイル(元の色のまま・全色保持)で作りました。全ピースのviewBoxは全体共通です。貼る順番はファイル名の番号の小さい順で、先に色レイヤーを全部貼り、その上に細部タイルを同じ位置へ重ねると絵が再現できます。下に来る色の領域は '+(o.layerExpand||0)+'px 膨らませてあり、上の色で覆うことで境界の隙間を防ぎます。レイヤー扱いの最小面積: 不透明部分の '+(o.hybridMinPct||1)+'% / 色レイヤー: '+(res.layerColors||0)+' 色分 / 細部タイル: '+(res.detailTiles||0)+' 枚。'); if(res.hybridTooBig)lines.push('画像が大きすぎるため、細部タイルの処理を途中で止めました。表示されているのは途中までの結果です。作業解像度(長辺)を下げるか、レイヤー扱いの最小面積を小さくして作り直してください。'); }
@@ -3574,7 +3771,7 @@ function partZipFiles(res){
   if(res.tiles.some(function(t){return t.stuck})){ lines.push('※印のタイルは最大'+(res.minMode?MIN_MAX_DEPTH:RESPLIT_MAX_DEPTH)+'段階まで再分割しても上限サイズに収まらなかったタイルです。これ以上分割しても収まらない可能性があります。'); }
   lines.push('','ファイル名の r=行, c=列 (上から・左から数えます)');
   res.tiles.forEach(function(t){lines.push(t.empty?('No.'+t.n+' '+tileNameFor(res,t)+'  (透明のため出力なし)'):('No.'+t.n+' '+tileNameFor(res,t)+'  原点('+t.ex0+','+t.ey0+')  '+(t.bytes/1000).toFixed(1)+'KB  '+t.count+'レイヤー'+(t.depth?'  (再分割'+t.depth+'段階目)':'')+(t.stuck?'  ※上限超過':'')+((res.hybridMode&&t.kind)?('  ('+(t.kind==='layer'?'色レイヤー':'細部タイル')+')'):'')))});
-  if(res.guide){ lines.push('',guideNameFor(res)+'  全体を1枚にしたガイド('+(res.guide.bytes/1000).toFixed(1)+'KB)。配置の目安用で、最後に削除してかまいません'); files.unshift({name:guideNameFor(res),data:enc.encode(res.guide.svg)}); }
+  if(res.guide){ lines.push('',guideNameFor(res)+'  全体を1枚にしたガイド('+(res.guide.bytes/1000).toFixed(1)+'KB'+(res.guide.over?'・上限超過':(res.guide.guideLight?'・'+res.guide.guideLight:''))+')。配置の目安用で、最後に削除してかまいません'); files.unshift({name:guideNameFor(res),data:enc.encode(res.guide.svg)}); }
   if(res.ogPng){ lines.push('',orderGuideNameFor(res)+'  貼り順ガイド(PNG画像)。全ピースを番号順に並べた図で、番号=貼る順番です。番号の小さい順に下から同じ位置へ重ねて貼ってください'); files.unshift({name:orderGuideNameFor(res),data:res.ogPng.data}); }
   files.push({name:fileBase()+'_'+safeName(res.name,'part')+'_layout.txt',data:enc.encode(lines.join('\n'))});
   return files;
